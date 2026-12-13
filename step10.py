@@ -24,8 +24,8 @@ class PostState(TypedDict):
 
 
 # 1. Instantiate models once at module level instead of recreating them on every loop iteration
-writer_llm = get_llm()  # Slightly higher temperature for creative copy
-critic_llm = get_llm().with_structured_output(Review)  # Zero temperature for strict grading
+writer_llm = get_llm(temperature=0.7)  # Slightly higher temperature for creative copy
+critic_llm = get_llm(temperature=0.0).with_structured_output(Review)  # Zero temperature for strict grading
 
 
 def generator_node(state: PostState) -> dict:
