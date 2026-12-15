@@ -5,11 +5,31 @@ services:
       - "127.0.0.1:11434:11434"
     volumes:
       - ollama_data:/root/.ollama
+    # Healthy only once the model is downloaded, so `docker compose up --wait`
+    # (or `docker compose ps`) tells you when it's ready to use.
     healthcheck:
-      test: ["CMD", "ollama", "list"]
+      test: ["CMD", "ollama", "show", "${OLLAMA_MODEL:-llama3.2}"]
       interval: 5s
       timeout: 5s
-      retries: 12
+      retries: 3
+      start_period: 5m # time allowed for the first download
+
+  # One-shot helper: waits for the server, pulls the model, then exits.
+  # Models live in the ollama_data volume, so later runs finish in seconds.
+  ollama-pull:
+    image: ollama/ollama
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        until ollama list > /dev/null 2>&1; do sleep 1; done
+        ollama pull "${OLLAMA_MODEL:-llama3.2}"
+    depends_on:
+      ollama:
+        condition: service_started
+    restart: "no"
 
 volumes:
   ollama_data:

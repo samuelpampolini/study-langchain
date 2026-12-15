@@ -9,16 +9,30 @@ The goal of this application is to make some testing using Langchain, Anthropic,
 
 ## Llama Setup
 
-Start Ollama, download the project's default model, and run the exercises.
+Start Ollama and download the model set in `OLLAMA_MODEL` (in `.env`, default `llama3.2`):
 
 ```sh
-docker compose up --wait
-docker compose exec ollama ollama pull llama3.2
+docker compose up -d
+```
+
+The `ollama-pull` service downloads the model and then exits. The `ollama` service
+reports `healthy` only once the model is available. To check or follow progress:
+
+```sh
+docker compose ps
+docker compose logs -f ollama-pull
+```
+
+To block until the model is ready, use `docker compose up -d --wait` instead. Then
+run the exercises:
+
+```sh
 LLM_PROVIDER=ollama uv run phase1_exercises.py
 ```
 
 Ollama listens at `http://localhost:11434`. Compose stores downloaded models in a
-project-scoped volume, which persists after `docker compose down`.
+project-scoped volume, which persists after `docker compose down`, so only the first
+start downloads the model.
 
 ## Execute the application
 
